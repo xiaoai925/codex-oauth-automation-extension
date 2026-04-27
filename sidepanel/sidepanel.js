@@ -1554,7 +1554,9 @@ function normalizeCustomEmailPoolEntries(value = '') {
 }
 
 function usesCustomEmailPoolGenerator(provider = selectMailProvider.value) {
-  return !isCustomMailProvider(provider)
+  const normalizedProvider = String(provider || '').trim().toLowerCase();
+  return normalizedProvider !== 'hotmail-api'
+    && !isCustomMailProvider(provider)
     && !isLuckmailProvider(provider)
     && getSelectedEmailGenerator() === CUSTOM_EMAIL_POOL_GENERATOR;
 }

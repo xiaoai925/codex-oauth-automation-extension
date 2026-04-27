@@ -119,6 +119,59 @@ return {
   assert.equal(api.getRunCountValue(), 2);
 });
 
+test('sidepanel ignores stale custom email pool selection when Hotmail account pool is active', () => {
+  const bundle = [
+    extractFunction('isCustomMailProvider'),
+    extractFunction('normalizeCustomEmailPoolEntries'),
+    extractFunction('getSelectedEmailGenerator'),
+    extractFunction('usesGeneratedAliasMailProvider'),
+    extractFunction('usesCustomEmailPoolGenerator'),
+    extractFunction('getCustomMailProviderPoolSize'),
+    extractFunction('usesCustomMailProviderPool'),
+    extractFunction('getLockedRunCountFromEmailPool'),
+    extractFunction('getCustomEmailPoolSize'),
+    extractFunction('getRunCountValue'),
+  ].join('\n');
+
+  const api = new Function(`
+const GMAIL_PROVIDER = 'gmail';
+const GMAIL_ALIAS_GENERATOR = 'gmail-alias';
+const CUSTOM_EMAIL_POOL_GENERATOR = 'custom-pool';
+const selectMailProvider = { value: 'hotmail-api' };
+const selectEmailGenerator = { value: 'custom-pool' };
+const inputCustomEmailPool = { value: '' };
+const inputRunCount = { value: '7' };
+
+function isLuckmailProvider() {
+  return false;
+}
+
+function isManagedAliasProvider() {
+  return false;
+}
+
+function getSelectedMail2925Mode() {
+  return 'provide';
+}
+
+function isManagedAliasProvider(provider) {
+  return String(provider || '').trim().toLowerCase() === GMAIL_PROVIDER;
+}
+
+${bundle}
+
+return {
+  usesCustomEmailPoolGenerator,
+  getLockedRunCountFromEmailPool,
+  getRunCountValue,
+};
+`)();
+
+  assert.equal(api.usesCustomEmailPoolGenerator(), false);
+  assert.equal(api.getLockedRunCountFromEmailPool(), 0);
+  assert.equal(api.getRunCountValue(), 7);
+});
+
 test('sidepanel locks run count to custom mail provider pool size', () => {
   const bundle = [
     extractFunction('isCustomMailProvider'),
